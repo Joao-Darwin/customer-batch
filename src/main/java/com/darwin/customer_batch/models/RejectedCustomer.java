@@ -32,6 +32,11 @@ public class RejectedCustomer {
         this.reason = reason;
     }
 
+    public RejectedCustomer(String name, String reason) {
+        this.name = name;
+        this.reason = reason;
+    }
+
     public UUID getId() {
         return id;
     }

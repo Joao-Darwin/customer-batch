@@ -36,6 +36,12 @@ public class Customer {
         this.age = age;
     }
 
+    public Customer(String name, String email, int age) {
+        this.name = name;
+        this.email = email;
+        this.age = age;
+    }
+
     public UUID getId() {
         return id;
     }

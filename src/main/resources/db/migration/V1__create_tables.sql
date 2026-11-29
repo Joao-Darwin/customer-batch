@@ -7,5 +7,6 @@ CREATE TABLE customers (
 
 CREATE TABLE rejected_customers (
     id UUID PRIMARY KEY,
-    name VARCHAR(255) NOT NULL
+    name VARCHAR(255) NOT NULL,
+    reason VARCHAR(255) NOT NULL
 );

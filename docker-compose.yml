@@ -1,0 +1,44 @@
+services:
+  customer-batch:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: customer-batch
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    environment:
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: postgres
+      DATABASE_NAME: customer-batch-db
+      DATABASE_HOST: customer-batch-postgres
+      DATABASE_PORT: 5432
+      PORT: 8080
+    depends_on:
+      - customer-batch-postgres
+    networks:
+      - customer-batch-network
+
+  customer-batch-postgres:
+    image: postgres:17.2
+    ports:
+      - "5432:5432"
+    expose:
+      - 5432
+    volumes:
+      - customer-batch-volume:/var/lib/postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: customer-batch-db
+    networks:
+      - customer-batch-network
+
+volumes:
+  customer-batch-volume:
+    name: customer-batch-volume
+
+networks:
+  customer-batch-network:
+    external: false
+    name: customer-batch-network

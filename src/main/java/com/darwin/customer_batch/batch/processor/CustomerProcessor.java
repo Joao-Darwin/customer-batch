@@ -2,19 +2,18 @@ package com.darwin.customer_batch.batch.processor;
 
 import com.darwin.customer_batch.models.Customer;
 import com.darwin.customer_batch.models.RejectedCustomer;
-import com.darwin.customer_batch.repositories.CustomerRepository;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import java.util.Locale;
 
 @Component
 public class CustomerProcessor implements ItemProcessor<Customer, CustomerProcessingResult> {
 
-    private final CustomerRepository customerRepository;
+    private final CustomerEmailCache emailCache;
 
-    @Autowired
-    public CustomerProcessor(CustomerRepository customerRepository) {
-        this.customerRepository = customerRepository;
+    public CustomerProcessor(CustomerEmailCache emailCache) {
+        this.emailCache = emailCache;
     }
 
     @Override
@@ -31,16 +30,25 @@ public class CustomerProcessor implements ItemProcessor<Customer, CustomerProces
             );
         }
 
-        if (customerRepository.existsByEmail(customer.getEmail())) {
+        String email = customer.getEmail().trim().toLowerCase(Locale.ROOT);
+
+        if (emailCache.alreadyRegistered(email)) {
             return new CustomerProcessingResult(
                     null,
                     new RejectedCustomer(customer.getName(), "Cliente já cadastrado")
             );
         }
 
+        if (emailCache.alreadyProcessed(email)) {
+            return new CustomerProcessingResult(
+                    null,
+                    new RejectedCustomer(customer.getName(), "E-mail duplicado no arquivo")
+            );
+        }
+
         Customer processedCustomer = new Customer(
-                customer.getName().toUpperCase(),
-                customer.getEmail().toLowerCase(),
+                customer.getName().trim().toUpperCase(Locale.ROOT),
+                email,
                 customer.getAge()
         );
 

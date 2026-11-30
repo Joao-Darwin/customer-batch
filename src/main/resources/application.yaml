@@ -9,6 +9,10 @@ spring:
     hibernate:
       ddl-auto: none
     open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 200
 server:
   port: ${PORT}
   servlet:
